@@ -1,5 +1,7 @@
 const STORAGE_KEY = 'legacy-keeper-cases';
 const relatedTerms = { 가마: ['소성', '소성로'], 킬른: ['소성', '소성로'], 불꽃: ['화염', '버너'], 주름: ['사행', '코팅'], 흔들림: ['사행', '진동'], 끈적: ['점도', '슬러리'], 새는: ['누설', '안전'] };
+const genericTerms = new Set(['제품', '작업', '문제', '상황', '방법', '알려줘', '도와줘', '확인', '발생', '안돼요', '안됨', '어떻게', '왜']);
+const MINIMUM_MATCH_SCORE = 4;
 
 const suffix = /(으로|에서|에게|은|는|이|가|을|를|에|와|과|도|만|의|로)$/;
 const tokenize = (value = '') => value.toLowerCase().replace(/[^0-9a-z가-힣]+/g, ' ').split(/\s+/).filter(Boolean).flatMap((term) => {
@@ -9,12 +11,12 @@ const tokenize = (value = '') => value.toLowerCase().replace(/[^0-9a-z가-힣]+/
 const fieldText = (entry) => [entry.카테고리, ...(entry.태그 || []), entry.상황, entry.원인, entry.조치, entry.주의점, entry.관련팁].join(' ');
 
 export function rankKnowledge(query, entries, limit = 3) {
-  const terms = tokenize(query).flatMap((term) => [term, ...(relatedTerms[term] || [])]);
+  const terms = tokenize(query).filter((term) => !genericTerms.has(term)).flatMap((term) => [term, ...(relatedTerms[term] || [])]);
   return entries.map((entry) => {
     const text = fieldText(entry).toLowerCase();
     const score = terms.reduce((total, term) => total + (entry.카테고리 === term ? 12 : entry.카테고리.includes(term) ? 7 : 0) + (entry.태그.some((tag) => tag.toLowerCase() === term) ? 7 : entry.태그.some((tag) => tag.toLowerCase().includes(term)) ? 4 : 0) + (text.includes(term) ? 1 : 0), 0);
     return { entry, score };
-  }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, limit).map(({ entry }) => entry);
+  }).filter(({ score }) => score >= MINIMUM_MATCH_SCORE).sort((a, b) => b.score - a.score).slice(0, limit).map(({ entry }) => entry);
 }
 
 export function findCandidates(query, entries) {

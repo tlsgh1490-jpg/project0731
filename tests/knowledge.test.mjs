@@ -12,6 +12,9 @@ test('ranks the furnace restart knowledge for a restart defect query', () => {
 test('finds coating know-how from a loose everyday phrasing', () => {
   assert.equal(rankKnowledge('코팅이 잘 안돼요', entries)[0].id, 'KH-004');
 });
+test('does not match a generic product-work question to a specific process know-how', () => {
+  assert.equal(rankKnowledge('제품 작업 문제 알려줘', entries).length, 0);
+});
 test('returns every related candidate and maps a kiln synonym to calcination', () => {
   const results = findCandidates('가마 온도 문제', entries);
   assert.ok(results.length >= 3);
