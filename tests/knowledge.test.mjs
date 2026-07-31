@@ -35,9 +35,17 @@ test('contains the accessible application shell', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /<nav[^>]*aria-label="주요 메뉴"/); assert.match(html, /id="app"/);
 });
-test('includes the explore-page recent inquiry section from the approved design', () => {
+test('renders recent knowledge registrations instead of inquiry completion rows', () => {
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
-  assert.match(app, /최근 문의 현황/);
+  assert.match(app, /최근 노하우 등록/);
+  assert.doesNotMatch(app, /답변 완료/);
+});
+test('connects a knowledge registration row to the official detail view', () => {
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function showKnowledgeDetail\(e\)/);
+  assert.match(app, /showKnowledgeDetail\(entries\.find\(e=>e\.id===b\.dataset\.id\)\)/);
+  assert.match(app, /<h2>원인<\/h2>/);
+  assert.match(app, /<h2>주의점<\/h2>/);
 });
 test('uses dedicated knowledge card styling for the exploration reference layout', () => {
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
